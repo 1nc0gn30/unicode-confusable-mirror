@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homoglyph Confusable Lab — Unicode Skeleton &amp; Punycode Inspector</title>
+  <meta name="description" content="Spot sneaky Cyrillic, Greek, mathematical, and invisible zero-width lookalike glyphs inside domains, usernames, and PR diffs. Highlights non-ASCII code points with red magnifying callouts and outputs RFC 3492 punycode immediately." />
+  <meta name="keywords" content="homoglyph detector, unicode confusables, punycode encoder, IDN homograph attack, trojan source, bidi override scanner, cyrillic lookalike, greek question mark, unicode skeleton" />
+  <meta name="author" content="Neal Frazier Tech (@1nc0gn30)" />
+  <link rel="canonical" href="https://1nc0gn30.github.io/unicode-confusable-mirror/" />
+
+  <!-- OpenGraph / Twitter Meta -->
+  <meta property="og:title" content="Homoglyph Confusable Lab — Unicode Skeleton &amp; Punycode Inspector" />
+  <meta property="og:description" content="Spot sneaky Cyrillic, Greek, and mathematical lookalike glyphs inside domains, usernames, or PR diffs. Highlights non-ASCII code points with red magnifying callouts and outputs punycode immediately." />
+  <meta property="og:url" content="https://1nc0gn30.github.io/unicode-confusable-mirror/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://1nc0gn30.github.io/unicode-confusable-mirror/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@1nc0gn30" />
+  <meta name="twitter:creator" content="@1nc0gn30" />
+  <meta name="twitter:title" content="Homoglyph Confusable Lab" />
+  <meta name="twitter:description" content="Forensic client-side detector for Cyrillic, Greek, mathematical, and bidi Unicode confusables with live RFC 3492 punycode." />
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/unicode-confusable-mirror/og-preview.png" />
+
+  <!-- Distinctive Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Schema.org JSON-LD @graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Homoglyph Confusable Lab",
+        "url": "https://1nc0gn30.github.io/unicode-confusable-mirror/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript. Runs 100% client-side.",
+        "description": "Forensic Unicode confusable inspector that highlights Cyrillic, Greek, mathematical, fullwidth, and invisible bidi control characters with red magnifying callouts and outputs RFC 3492 punycode in real time.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Person",
+          "name": "Neal Frazier",
+          "alternateName": "1nc0gn30",
+          "url": "https://www.nealfrazier.tech/autopilot-100"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Neal Frazier Tech",
+          "url": "https://nullai.tech"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Homoglyph Confusable Lab send my domains, usernames, or PR diffs to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All Unicode skeleton mapping, confusable detection, bidi Trojan Source scanning, and RFC 3492 punycode encoding/decoding run 100% locally inside your browser with zero network requests."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does it detect IDN homograph and Trojan Source attacks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every code point in your input is checked against a curated Unicode skeleton table covering Cyrillic, Greek, Armenian, Cherokee, Latin Extended, mathematical alphanumeric blocks, fullwidth ASCII, punctuation lookalikes, zero-width joiners, and directional bidi overrides (CVE-2021-42574)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this tool free and open access?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every inspection mode, punycode codec, spoof generator, and export option is 100% free with zero paywalls. Optional support is available via Buy Us a Coffee."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-0: #090a0e;
+      --bg-1: #0f1117;
+      --bg-2: #151821;
+      --bg-3: #1c202c;
+      --ink: #f2efe9;
+      --ink-dim: #9aa0ae;
+      --ink-mute: #6b7282;
+      --line: rgba(242, 239, 233, 0.11);
+      --line-strong: rgba(242, 239, 233, 0.22);
+
+      /* Signal Forensic Palette */
+      --crimson: #ff2e4c;
+      --crimson-soft: rgba(255, 46, 76, 0.14);
+      --crimson-glow: rgba(255, 46, 76, 0.38);
+      --amber: #f5a623;
+      --amber-soft: rgba(245, 166, 35, 0.15);
+      --emerald: #1ed996;
+      --emerald-soft: rgba(30, 217, 150, 0.13);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.12);
+
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-ui: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-lens: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 46, 76, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-0);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle optical bench grid background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(255, 46, 76, 0.09), transparent 65%),
+        linear-gradient(to right, rgba(242, 239, 233, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(242, 239, 233, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      z-index: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1b0f13, #0e1016);
+      border: 1px solid rgba(255, 46, 76, 0.5);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(255, 46, 76, 0.18);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 46, 76, 0.45);
+      background: var(--crimson-soft);
+      color: #ff6b81;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+      font-family: var(--font-mono);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-2);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: rgba(242, 239, 233, 0.4);
+      background: var(--bg-3);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(255, 46, 76, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #ff4560;
+      border-color: #ff4560;
+    }
+
+    .btn-coffee {
+      border-color: rgba(245, 166, 35, 0.45);
+      background: rgba(245, 166, 35, 0.1);
+      color: #ffd17a;
+    }
+
+    .btn-coffee:hover {
+      background: rgba(245, 166, 35, 0.2);
+      border-color: rgba(245, 166, 35, 0.75);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+    }
+
+    /* Editorial Hero Strip */
+    .hero {
+      padding: 32px 0 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: end;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ff6b81;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      margin: 0 0 12px;
+    }
+
+    .hero h1 .accent-lens {
+      position: relative;
+      display: inline-block;
+      color: #fff;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(255,46,76,0.28), rgba(255,46,76,0.12));
+      border: 1.5px solid var(--crimson);
+      box-shadow: 0 0 24px rgba(255, 46, 76, 0.25);
+    }
+
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-dim);
+      font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+      max-width: 60ch;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-mute);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stat-value.risk-high { color: var(--crimson); }
+    .stat-value.risk-med { color: var(--amber); }
+    .stat-value.risk-clean { color: var(--emerald); }
+
+    /* Mode Tabs */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      padding: 5px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(242, 239, 233, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-3);
+      color: var(--ink);
+      border-color: rgba(255, 46, 76, 0.5);
+      box-shadow: inset 0 -2px 0 var(--crimson);
+    }
+
+    .preset-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-mute);
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg-1);
+      color: var(--ink-dim);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .chip-btn:hover {
+      color: var(--ink);
+      border-color: rgba(255, 46, 76, 0.55);
+      background: var(--crimson-soft);
+    }
+
+    /* Main Lab Grid */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+    }
+
+    .panel-title .dot.ok { background: var(--emerald); }
+    .panel-title .dot.warn { background: var(--amber); }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    /* Input Area */
+    .input-wrap {
+      position: relative;
+    }
+
+    .lab-textarea {
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      background: var(--bg-0);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lab-textarea.diff-mode {
+      min-height: 190px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .lab-textarea:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.18);
+    }
+
+    .input-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .input-hint {
+      font-size: 0.78rem;
+      color: var(--ink-mute);
+      font-family: var(--font-mono);
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Magnifying Callout Stage */
+    .callout-stage {
+      margin-top: 16px;
+      background: var(--bg-0);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 20px 18px;
+      min-height: 92px;
+      position: relative;
+      overflow-x: auto;
+      word-break: break-word;
+    }
+
+    .callout-stage.diff-view {
+      padding: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+
+    .stage-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      margin-bottom: -8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dim);
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend i {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .glyph-stream {
+      font-family: var(--font-mono);
+      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+      line-height: 2.35;
+      letter-spacing: 0.03em;
+    }
+
+    .glyph-ascii {
+      color: var(--ink);
+      opacity: 0.88;
+    }
+
+    .glyph-flag {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.35em;
+      height: 1.65em;
+      margin: 0 2px;
+      padding: 0 4px;
+      border-radius: 6px;
+      background: rgba(255, 46, 76, 0.16);
+      border: 1.5px solid var(--crimson);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      vertical-align: middle;
+      box-shadow: 0 0 14px rgba(255, 46, 76, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    .glyph-flag::before {
+      content: attr(data-cp);
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      background: var(--crimson);
+      color: #fff;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .glyph-flag.kind-invisible {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #ffd17a;
+      box-shadow: 0 0 14px rgba(245, 166, 35, 0.25);
+      font-size: 0.72em;
+      padding: 0 5px;
+    }
+
+    .glyph-flag.kind-invisible::before {
+      background: var(--amber);
+      color: #111;
+    }
+
+    .glyph-flag:hover,
+    .glyph-flag.selected {
+      transform: scale(1.28);
+      z-index: 10;
+      background: rgba(255, 46, 76, 0.32);
+      box-shadow: 0 0 0 3px rgba(255, 46, 76, 0.35), 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .glyph-flag.kind-invisible:hover,
+    .glyph-flag.kind-invisible.selected {
+      background: rgba(245, 166, 35, 0.32);
+      box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.35), 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .diff-line {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 10px;
+      padding: 3px 14px;
+      line-height: 2.15;
+      border-left: 3px solid transparent;
+    }
+
+    .diff-line.has-hit {
+      background: rgba(255, 46, 76, 0.06);
+      border-left-color: var(--crimson);
+    }
+
+    .diff-line.has-invis {
+      background: rgba(245, 166, 35, 0.07);
+      border-left-color: var(--amber);
+    }
+
+    .diff-ln {
+      color: var(--ink-mute);
+      text-align: right;
+      user-select: none;
+      font-size: 0.78rem;
+    }
+
+    .diff-code {
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Output Strip: Punycode + Skeleton */
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .out-box {
+      background: var(--bg-0);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .out-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .out-box-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+    }
+
+    .out-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--emerald);
+      word-break: break-all;
+      min-height: 1.5em;
+    }
+
+    .out-val.puny {
+      color: #ff8598;
+    }
+
+    .out-val.skel {
+      color: #7dd3fc;
+    }
+
+    .copy-mini {
+      min-height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg-2);
+      color: var(--ink-dim);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .copy-mini:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    /* Risk Banner */
+    .risk-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-0);
+      font-size: 0.84rem;
+    }
+
+    .risk-banner.high {
+      border-color: rgba(255, 46, 76, 0.5);
+      background: rgba(255, 46, 76, 0.08);
+    }
+
+    .risk-banner.med {
+      border-color: rgba(245, 166, 35, 0.5);
+      background: rgba(245, 166, 35, 0.08);
+    }
+
+    .risk-banner.clean {
+      border-color: rgba(30, 217, 150, 0.45);
+      background: rgba(30, 217, 150, 0.08);
+    }
+
+    .risk-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .risk-banner.high .risk-pill { background: var(--crimson); color: #fff; }
+    .risk-banner.med .risk-pill { background: var(--amber); color: #111; }
+    .risk-banner.clean .risk-pill { background: var(--emerald); color: #062118; }
+
+    /* Optical Loupe Sidebar */
+    .loupe-visual {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .loupe-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      background:
+        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px),
+        var(--bg-0);
+      background-size: 16px 16px;
+      border: 1px solid var(--line-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 112px;
+    }
+
+    .loupe-cell.suspect {
+      border-color: var(--crimson);
+      box-shadow: inset 0 0 28px rgba(255, 46, 76, 0.16);
+    }
+
+    .loupe-cell.target {
+      border-color: rgba(30, 217, 150, 0.55);
+      box-shadow: inset 0 0 24px rgba(30, 217, 150, 0.1);
+    }
+
+    .loupe-glyph {
+      font-family: var(--font-mono);
+      font-size: 3.4rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .loupe-cell.suspect .loupe-glyph {
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 46, 76, 0.5);
+    }
+
+    .loupe-cell.target .loupe-glyph {
+      color: var(--emerald);
+    }
+
+    .loupe-sub {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--ink-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .loupe-arrow {
+      font-family: var(--font-mono);
+      color: var(--ink-mute);
+      font-size: 1.1rem;
+    }
+
+    .meta-table {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-0);
+    }
+
+    .meta-row:last-child { border-bottom: none; }
+    .meta-k { color: var(--ink-mute); flex-shrink: 0; }
+    .meta-v { color: var(--ink); text-align: right; word-break: break-word; font-weight: 500; }
+
+    .loupe-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .loupe-empty {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--ink-dim);
+      font-size: 0.88rem;
+    }
+
+    /* Breakdown Table & Mirror Generator */
+    .lower-section {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-mute);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.02);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
+    .data-table tr.selected-row td { background: rgba(255, 46, 76, 0.09); }
+
+    .script-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--crimson-soft);
+      color: #ff8598;
+      border: 1px solid rgba(255, 46, 76, 0.35);
+      white-space: nowrap;
+    }
+
+    .script-tag.invis {
+      background: var(--amber-soft);
+      color: #ffd17a;
+      border-color: rgba(245, 166, 35, 0.4);
+    }
+
+    /* Punycode Decoder + Spoof Generator */
+    .split-tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .inline-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1 1 200px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-0);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--crimson);
+    }
+
+    .spoof-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .spoof-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-0);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+    }
+
+    .spoof-domain {
+      font-size: 0.96rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .spoof-meta {
+      font-size: 0.72rem;
+      color: #ff8598;
+      word-break: break-all;
+    }
+
+    .spoof-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--bg-3);
+      border: 1px solid rgba(30, 217, 150, 0.55);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Support & Footer */
+    .support-bar {
+      margin-top: 32px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(245, 166, 35, 0.06), rgba(15, 17, 23, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .support-copy {
+      font-size: 0.9rem;
+      color: var(--ink-dim);
+      max-width: 58ch;
+    }
+
+    .support-copy strong {
+      color: var(--ink);
+    }
+
+    .support-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sol-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0 12px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-0);
+      color: var(--ink-dim);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sol-chip:hover {
+      color: var(--ink);
+      border-color: var(--emerald);
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--ink-dim);
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--crimson);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .split-tools {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 0 14px 48px;
+      }
+      .output-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .stat-card {
+        padding: 10px 8px;
+      }
+      .stat-value {
+        font-size: 1.05rem;
+      }
+      .panel-body {
+        padding: 12px;
+      }
+      .glyph-stream {
+        font-size: 1.1rem;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" role="img" aria-label="Homoglyph Confusable Lab magnifying reticle icon">
+            <title>Homoglyph Confusable Lab</title>
+            <circle cx="10.5" cy="10.5" r="6.5" stroke="#ff2e4c" stroke-width="2" />
+            <line x1="15.5" y1="15.5" x2="20.5" y2="20.5" stroke="#ff2e4c" stroke-width="2.2" stroke-linecap="round" />
+            <text x="10.5" y="13.8" text-anchor="middle" fill="#f2efe9" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">а</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            Homoglyph Confusable Lab
+            <span class="tag-pill">#041 · Day 13</span>
+          </div>
+          <div class="brand-sub">Unicode Skeleton Table · RFC 3492 Punycode · 100% Client-Side</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="btnExportJson" title="Download inspection JSON report">
+          Export JSON
+        </button>
+        <button type="button" class="btn btn-sm" id="btnCopyMd" title="Copy Markdown security report">
+          Copy MD
+        </button>
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" class="btn btn-coffee btn-sm">
+          ☕ Buy Us a Coffee
+        </a>
+      </div>
+    </header>
+
+    <!-- Editorial Hero -->
+    <section class="hero" aria-label="Tool overview">
+      <div>
+        <div class="hero-eyebrow">100 Websites in 30 Days · Forensic Optical Bench</div>
+        <h1>
+          Catch <span class="accent-lens">а</span> sneaky glyph before it ships.
+        </h1>
+        <p class="hero-desc">
+          Paste any domain, URL, username, or PR diff. Non-ASCII lookalikes from Cyrillic, Greek, mathematical blocks, fullwidth forms, and invisible bidi controls light up with red magnifying callouts and instant RFC 3492 punycode.
+        </p>
+      </div>
+
+      <div class="hero-stats" aria-live="polite">
+        <div class="stat-card">
+          <div class="stat-label">Confusables</div>
+          <div class="stat-value risk-high" id="statConfusables">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Scripts</div>
+          <div class="stat-value" id="statScripts">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Risk Index</div>
+          <div class="stat-value risk-clean" id="statRisk">LOW</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode Tabs & Presets -->
+    <div class="mode-bar">
+      <div class="tabs" role="tablist" aria-label="Inspection mode">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="domain">
+          Domain / URL
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="username">
+          Username
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="diff">
+          PR Diff / Trojan
+        </button>
+      </div>
+
+      <div class="preset-strip" aria-label="Sample presets">
+        <span class="preset-label">Samples:</span>
+        <button type="button" class="chip-btn" data-preset="apple">аррӏе.com</button>
+        <button type="button" class="chip-btn" data-preset="paypal">рayраӏ.com</button>
+        <button type="button" class="chip-btn" data-preset="github">gіthub.com/1nc0gn30</button>
+        <button type="button" class="chip-btn" data-preset="handle">@аdmіn_𝐯erified</button>
+        <button type="button" class="chip-btn" data-preset="trojan">Trojan Bidi PR</button>
+        <button type="button" class="chip-btn" data-preset="greeksemi">Greek ; PR</button>
+        <button type="button" class="chip-btn" data-preset="clean">Clean ASCII</button>
+      </div>
+    </div>
+
+    <!-- Main Workbench -->
+    <main class="lab-grid">
+      <!-- Left: Inspector -->
+      <section class="panel" aria-label="Inspection workbench">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="dot" id="statusDot"></span>
+            <span id="panelModeTitle">Domain &amp; URL Homoglyph Scanner</span>
+          </div>
+          <div class="toolbar-btns">
+            <button type="button" class="btn btn-sm" id="btnSanitize">Sanitize to ASCII</button>
+            <button type="button" class="btn btn-sm" id="btnClear">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <label for="labInput" class="sr-only">Text, domain, username, or PR diff to inspect for Unicode confusables</label>
+          <div class="input-wrap">
+            <textarea
+              id="labInput"
+              class="lab-textarea"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              placeholder="Paste a domain (e.g. аррӏе.com), username, or PR diff..."
+            ></textarea>
+          </div>
+
+          <div class="input-toolbar">
+            <span class="input-hint" id="inputHint">Click any red magnifying badge below to inspect its Unicode skeleton.</span>
+            <span class="input-hint" id="charCount">0 chars · 0 bytes</span>
+          </div>
+
+          <!-- Magnifying Callout Stage -->
+          <div class="stage-label">
+            <span>Red Magnifying Callout Stage</span>
+            <div class="legend">
+              <span><i style="background: var(--crimson);"></i> Confusable / Non-ASCII</span>
+              <span><i style="background: var(--amber);"></i> Invisible / Bidi Control</span>
+              <span><i style="background: var(--emerald);"></i> Clean ASCII</span>
+            </div>
+          </div>
+
+          <div class="callout-stage" id="calloutStage" aria-live="polite">
+            <div class="glyph-stream" id="glyphStream"></div>
+          </div>
+
+          <!-- Risk Banner -->
+          <div class="risk-banner clean" id="riskBanner">
+            <div>
+              <strong id="riskSummary">Pure ASCII — no lookalike glyphs detected.</strong>
+              <div style="font-size: 0.78rem; color: var(--ink-dim); margin-top: 2px;" id="riskDetail">
+                Single script detected. Safe from mixed-script IDN homograph spoofing.
+              </div>
+            </div>
+            <span class="risk-pill" id="riskPill">CLEAN</span>
+          </div>
+
+          <!-- Punycode & Skeleton Output -->
+          <div class="output-grid">
+            <div class="out-box">
+              <div class="out-box-head">
+                <span class="out-box-label">RFC 3492 Punycode Output</span>
+                <button type="button" class="copy-mini" id="btnCopyPuny">Copy</button>
+              </div>
+              <div class="out-val puny" id="punycodeOut">—</div>
+            </div>
+
+            <div class="out-box">
+              <div class="out-box-head">
+                <span class="out-box-label">ASCII Skeleton (NFKC + Fold)</span>
+                <button type="button" class="copy-mini" id="btnCopySkel">Copy</button>
+              </div>
+              <div class="out-val skel" id="skeletonOut">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: 200% Optical Loupe -->
+      <aside class="panel" aria-label="Optical glyph microscope">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="dot warn"></span>
+            Optical Glyph Loupe
+          </div>
+          <span class="tag-pill" id="loupeBadge">IDLE</span>
+        </div>
+
+        <div class="panel-body" id="loupeBody">
+          <div class="loupe-empty">
+            Select any highlighted glyph on the left to inspect its exact Unicode code point, UTF-8 bytes, script, and ASCII skeleton target.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Detailed Code-Point Breakdown Table -->
+    <section class="lower-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="dot ok"></span>
+            Flagged Code-Point Ledger (<span id="ledgerCount">0</span>)
+          </div>
+          <div class="toolbar-btns">
+            <button type="button" class="btn btn-sm" id="btnToggleFilter">Show Unique Only</button>
+            <button type="button" class="btn btn-sm" id="btnReplaceAll">Replace All Confusables</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Glyph</th>
+                <th>Code Point</th>
+                <th>Script / Type</th>
+                <th>Unicode Name</th>
+                <th>ASCII Target</th>
+                <th>UTF-8 Hex</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--ink-mute); padding: 24px;">
+                  No non-ASCII or invisible confusable characters found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Lower Split: Punycode Decoder + Defensive Spoof Generator -->
+      <div class="split-tools">
+        <!-- RFC 3492 Punycode Decoder -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="dot"></span>
+              Punycode (xn--) Decoder
+            </div>
+          </div>
+          <div class="panel-body">
+            <p style="margin: 0 0 10px; font-size: 0.84rem; color: var(--ink-dim);">
+              Decode suspicious <code style="color: #ff8598;">xn--</code> labels straight into Unicode and send them into the magnifying scanner.
+            </p>
+            <div class="inline-input-row">
+              <label for="punyDecodeInput" class="sr-only">Punycode string to decode</label>
+              <input
+                type="text"
+                id="punyDecodeInput"
+                class="text-input"
+                value="xn--80ak6aa92e.com"
+                spellcheck="false"
+                placeholder="xn--80ak6aa92e.com"
+              />
+              <button type="button" class="btn btn-primary" id="btnDecodePuny">Decode &amp; Scan</button>
+            </div>
+            <div class="out-box" style="margin-top: 12px;">
+              <div class="out-box-head">
+                <span class="out-box-label">Decoded Unicode</span>
+                <button type="button" class="copy-mini" id="btnCopyDecoded">Copy</button>
+              </div>
+              <div class="out-val" id="punyDecodeOut">аррӏе.com</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Defensive Homoglyph Spoof Generator -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="dot warn"></span>
+              Defensive Mirror Generator
+            </div>
+          </div>
+          <div class="panel-body">
+            <p style="margin: 0 0 10px; font-size: 0.84rem; color: var(--ink-dim);">
+              Generate lookalike Cyrillic, Greek, and Math variants of your own domain to audit allowlists or blocklists.
+            </p>
+            <div class="inline-input-row">
+              <label for="spoofInput" class="sr-only">Clean ASCII domain or word to mirror</label>
+              <input
+                type="text"
+                id="spoofInput"
+                class="text-input"
+                value="apple.com"
+                spellcheck="false"
+                placeholder="example.com"
+              />
+              <button type="button" class="btn" id="btnGenSpoof">Generate</button>
+            </div>
+            <div class="spoof-list" id="spoofList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-Access Support Bar -->
+    <section class="support-bar" aria-label="Open access support">
+      <div class="support-copy">
+        <strong>100% Free &amp; Open-Access Security Utility.</strong>
+        Zero paywalls, zero tracking, zero server uploads. If this caught a sneaky phishing link or Trojan Source PR, you can fuel the next tool in the 100 Websites sprint.
+      </div>
+      <div class="support-actions">
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer" class="btn btn-coffee">
+          ☕ Buy Us a Coffee
+        </a>
+        <button type="button" class="sol-chip" id="btnCopySol" title="Copy Solana tip address">
+          SOL: GG2eQ…xdXoK
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div>
+        Engineered by <strong>Neal Frazier Tech (@1nc0gn30)</strong> • NullAI Platform
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="https://www.nealfrazier.tech/autopilot-100" target="_blank" rel="noopener noreferrer">Autopilot 100</a>
+        <a href="https://x.com/nealfraziertech" target="_blank" rel="noopener noreferrer">@nealfraziertech</a>
+        <a href="https://github.com/1nc0gn30/unicode-confusable-mirror" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener noreferrer">Buy Us a Coffee</a>
+      </nav>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. UNICODE SKELETON & CONFUSABLE TABLE
+    //    Curated high-frequency Cyrillic, Greek, Armenian, Cherokee, Latin Ext,
+    //    Roman Numerals, Mathematical Alphanumeric, Fullwidth, Punctuation,
+    //    and Invisible / Bidi Control (Trojan Source CVE-2021-42574) mappings.
+    // =========================================================================
+    const SKELETON_MAP = new Map();
+
+    function reg(cp, ascii, script, name, kind = "confusable") {
+      SKELETON_MAP.set(cp, { cp, ascii, script, name, kind });
+    }
+
+    // Cyrillic lowercase & uppercase
+    const cyrillic = [
+      [0x0430, "a", "CYRILLIC SMALL LETTER A"],
+      [0x0435, "e", "CYRILLIC SMALL LETTER IE"],
+      [0x043E, "o", "CYRILLIC SMALL LETTER O"],
+      [0x0440, "p", "CYRILLIC SMALL LETTER ER"],
+      [0x0441, "c", "CYRILLIC SMALL LETTER ES"],
+      [0x0443, "y", "CYRILLIC SMALL LETTER U"],
+      [0x0445, "x", "CYRILLIC SMALL LETTER HA"],
+      [0x0456, "i", "CYRILLIC SMALL LETTER BYELORUSSIAN-UKRAINIAN I"],
+      [0x0457, "i", "CYRILLIC SMALL LETTER YI"],
+      [0x0458, "j", "CYRILLIC SMALL LETTER JE"],
+      [0x0455, "s", "CYRILLIC SMALL LETTER DZE"],
+      [0x04CF, "l", "CYRILLIC SMALL LETTER PALOCHKA"],
+      [0x04C0, "I", "CYRILLIC LETTER PALOCHKA"],
+      [0x04BB, "h", "CYRILLIC SMALL LETTER SHHA"],
+      [0x0433, "r", "CYRILLIC SMALL LETTER GHE"],
+      [0x043A, "k", "CYRILLIC SMALL LETTER KA"],
+      [0x043C, "m", "CYRILLIC SMALL LETTER EM"],
+      [0x043D, "h", "CYRILLIC SMALL LETTER EN"],
+      [0x0442, "t", "CYRILLIC SMALL LETTER TE"],
+      [0x0454, "e", "CYRILLIC SMALL LETTER UKRAINIAN IE"],
+      [0x0475, "v", "CYRILLIC SMALL LETTER IZHITSA"],
+      [0x0491, "r", "CYRILLIC SMALL LETTER GHE WITH UPTURN"],
+      [0x04AF, "y", "CYRILLIC SMALL LETTER STRAIGHT U"],
+      [0x04B1, "y", "CYRILLIC SMALL LETTER STRAIGHT U WITH STROKE"],
+      [0x04BD, "e", "CYRILLIC SMALL LETTER ABKHASIAN CHE"],
+      [0x04BF, "e", "CYRILLIC SMALL LETTER ABKHASIAN CHE WITH DESCENDER"],
+      [0x0501, "d", "CYRILLIC SMALL LETTER KOMI DE"],
+      [0x051B, "q", "CYRILLIC SMALL LETTER QA"],
+      [0x051D, "w", "CYRILLIC SMALL LETTER WE"],
+      [0x0519, "d", "CYRILLIC SMALL LETTER KOMI DJE"],
+      [0x0410, "A", "CYRILLIC CAPITAL LETTER A"],
+      [0x0412, "B", "CYRILLIC CAPITAL LETTER VE"],
+      [0x0415, "E", "CYRILLIC CAPITAL LETTER IE"],
+      [0x041A, "K", "CYRILLIC CAPITAL LETTER KA"],
+      [0x041C, "M", "CYRILLIC CAPITAL LETTER EM"],
+      [0x041D, "H", "CYRILLIC CAPITAL LETTER EN"],
+      [0x041E, "O", "CYRILLIC CAPITAL LETTER O"],
+      [0x0420, "P", "CYRILLIC CAPITAL LETTER ER"],
+      [0x0421, "C", "CYRILLIC CAPITAL LETTER ES"],
+      [0x0422, "T", "CYRILLIC CAPITAL LETTER TE"],
+      [0x0425, "X", "CYRILLIC CAPITAL LETTER HA"],
+      [0x0405, "S", "CYRILLIC CAPITAL LETTER DZE"],
+      [0x0406, "I", "CYRILLIC CAPITAL LETTER BYELORUSSIAN-UKRAINIAN I"],
+      [0x0407, "I", "CYRILLIC CAPITAL LETTER YI"],
+      [0x0408, "J", "CYRILLIC CAPITAL LETTER JE"],
+      [0x0404, "E", "CYRILLIC CAPITAL LETTER UKRAINIAN IE"],
+      [0x04AE, "Y", "CYRILLIC CAPITAL LETTER STRAIGHT U"],
+      [0x04B0, "Y", "CYRILLIC CAPITAL LETTER STRAIGHT U WITH STROKE"],
+      [0x0492, "F", "CYRILLIC CAPITAL LETTER GHE WITH STROKE"],
+      [0x04BA, "H", "CYRILLIC CAPITAL LETTER SHHA"],
+      [0x04D4, "AE", "CYRILLIC CAPITAL LIGATURE A IE"],
+      [0x04D5, "ae", "CYRILLIC SMALL LIGATURE A IE"],
+      [0x051A, "Q", "CYRILLIC CAPITAL LETTER QA"],
+      [0x051C, "W", "CYRILLIC CAPITAL LETTER WE"],
+      [0x04E9, "o", "CYRILLIC SMALL LETTER BARRED O"],
+      [0x04E8, "O", "CYRILLIC CAPITAL LETTER BARRED O"],
+      [0x0451, "e", "CYRILLIC SMALL LETTER IO"],
+      [0x0401, "E", "CYRILLIC CAPITAL LETTER IO"]
+    ];
+    for (const [cp, ascii, name] of cyrillic) reg(cp, ascii, "Cyrillic", name);
+
+    // Greek lowercase & uppercase + punctuation
+    const greek = [
+      [0x03B1, "a", "GREEK SMALL LETTER ALPHA"],
+      [0x03B2, "b", "GREEK SMALL LETTER BETA"],
+      [0x03B3, "y", "GREEK SMALL LETTER GAMMA"],
+      [0x03B5, "e", "GREEK SMALL LETTER EPSILON"],
+      [0x03B7, "n", "GREEK SMALL LETTER ETA"],
+      [0x03B9, "i", "GREEK SMALL LETTER IOTA"],
+      [0x03BA, "k", "GREEK SMALL LETTER KAPPA"],
+      [0x03BC, "u", "GREEK SMALL LETTER MU"],
+      [0x03BD, "v", "GREEK SMALL LETTER NU"],
+      [0x03BF, "o", "GREEK SMALL LETTER OMICRON"],
+      [0x03C1, "p", "GREEK SMALL LETTER RHO"],
+      [0x03C2, "c", "GREEK SMALL LETTER FINAL SIGMA"],
+      [0x03C4, "t", "GREEK SMALL LETTER TAU"],
+      [0x03C5, "u", "GREEK SMALL LETTER UPSILON"],
+      [0x03C7, "x", "GREEK SMALL LETTER CHI"],
+      [0x03C9, "w", "GREEK SMALL LETTER OMEGA"],
+      [0x0391, "A", "GREEK CAPITAL LETTER ALPHA"],
+      [0x0392, "B", "GREEK CAPITAL LETTER BETA"],
+      [0x0395, "E", "GREEK CAPITAL LETTER EPSILON"],
+      [0x0396, "Z", "GREEK CAPITAL LETTER ZETA"],
+      [0x0397, "H", "GREEK CAPITAL LETTER ETA"],
+      [0x0399, "I", "GREEK CAPITAL LETTER IOTA"],
+      [0x039A, "K", "GREEK CAPITAL LETTER KAPPA"],
+      [0x039C, "M", "GREEK CAPITAL LETTER MU"],
+      [0x039D, "N", "GREEK CAPITAL LETTER NU"],
+      [0x039F, "O", "GREEK CAPITAL LETTER OMICRON"],
+      [0x03A1, "P", "GREEK CAPITAL LETTER RHO"],
+      [0x03A4, "T", "GREEK CAPITAL LETTER TAU"],
+      [0x03A5, "Y", "GREEK CAPITAL LETTER UPSILON"],
+      [0x03A7, "X", "GREEK CAPITAL LETTER CHI"],
+      [0x03D2, "Y", "GREEK UPSILON WITH HOOK SYMBOL"],
+      [0x03F2, "c", "GREEK LUNATE SIGMA SYMBOL"],
+      [0x03F9, "C", "GREEK CAPITAL LUNATE SIGMA SYMBOL"],
+      [0x03F3, "j", "GREEK LETTER YOT"],
+      [0x037F, "J", "GREEK CAPITAL LETTER YOT"],
+      [0x037E, ";", "GREEK QUESTION MARK (looks identical to ASCII semicolon!)"],
+      [0x0387, ".", "GREEK ANO TELEIA"]
+    ];
+    for (const [cp, ascii, name] of greek) reg(cp, ascii, "Greek", name);
+
+    // Armenian lookalikes
+    const armenian = [
+      [0x0561, "a", "ARMENIAN SMALL LETTER AYB"],
+      [0x0563, "q", "ARMENIAN SMALL LETTER GIM"],
+      [0x0565, "e", "ARMENIAN SMALL LETTER ECH"],
+      [0x0566, "q", "ARMENIAN SMALL LETTER ZA"],
+      [0x0568, "n", "ARMENIAN SMALL LETTER ET"],
+      [0x0570, "h", "ARMENIAN SMALL LETTER HO"],
+      [0x0574, "m", "ARMENIAN SMALL LETTER MEN"],
+      [0x0576, "n", "ARMENIAN SMALL LETTER NOW"],
+      [0x0578, "n", "ARMENIAN SMALL LETTER VO"],
+      [0x057D, "u", "ARMENIAN SMALL LETTER SEH"],
+      [0x0580, "r", "ARMENIAN SMALL LETTER REH"],
+      [0x0581, "g", "ARMENIAN SMALL LETTER CO"],
+      [0x0585, "o", "ARMENIAN SMALL LETTER OH"],
+      [0x0584, "p", "ARMENIAN SMALL LETTER KEH"],
+      [0x0540, "H", "ARMENIAN CAPITAL LETTER HO"],
+      [0x054D, "S", "ARMENIAN CAPITAL LETTER SEH"],
+      [0x054F, "S", "ARMENIAN CAPITAL LETTER TIWN"],
+      [0x0555, "O", "ARMENIAN CAPITAL LETTER OH"]
+    ];
+    for (const [cp, ascii, name] of armenian) reg(cp, ascii, "Armenian", name);
+
+    // Cherokee lookalikes
+    const cherokee = [
+      [0x13AA, "A", "CHEROKEE LETTER GO"],
+      [0x13F4, "B", "CHEROKEE LETTER YV"],
+      [0x13DF, "C", "CHEROKEE LETTER TLI"],
+      [0x13A0, "D", "CHEROKEE LETTER A"],
+      [0x13AC, "E", "CHEROKEE LETTER GV"],
+      [0x13BB, "H", "CHEROKEE LETTER MI"],
+      [0x13C6, "I", "CHEROKEE LETTER QUO"],
+      [0x13AB, "J", "CHEROKEE LETTER GU"],
+      [0x13E6, "K", "CHEROKEE LETTER TSO"],
+      [0x13DE, "L", "CHEROKEE LETTER TLE"],
+      [0x13B7, "M", "CHEROKEE LETTER LU"],
+      [0x13BE, "N", "CHEROKEE LETTER NA"],
+      [0x13E2, "P", "CHEROKEE LETTER TLV"],
+      [0x13A1, "R", "CHEROKEE LETTER E"],
+      [0x13D5, "S", "CHEROKEE LETTER SE"],
+      [0x13A2, "T", "CHEROKEE LETTER I"],
+      [0x13D9, "V", "CHEROKEE LETTER DO"],
+      [0x13B3, "W", "CHEROKEE LETTER LA"],
+      [0x13C3, "Z", "CHEROKEE LETTER NO"]
+    ];
+    for (const [cp, ascii, name] of cherokee) reg(cp, ascii, "Cherokee", name);
+
+    // Latin Extended, IPA, Phonetic, Roman Numerals, Letterlike
+    const misc = [
+      [0x0131, "i", "LATIN SMALL LETTER DOTLESS I", "Latin Ext"],
+      [0x0237, "j", "LATIN SMALL LETTER DOTLESS J", "Latin Ext"],
+      [0x017F, "s", "LATIN SMALL LETTER LONG S", "Latin Ext"],
+      [0x0192, "f", "LATIN SMALL LETTER F WITH HOOK", "Latin Ext"],
+      [0x0261, "g", "LATIN SMALL LETTER SCRIPT G", "IPA"],
+      [0x026A, "I", "LATIN LETTER SMALL CAPITAL I", "IPA"],
+      [0x029F, "L", "LATIN LETTER SMALL CAPITAL L", "IPA"],
+      [0x0280, "R", "LATIN LETTER SMALL CAPITAL R", "IPA"],
+      [0x0299, "B", "LATIN LETTER SMALL CAPITAL B", "IPA"],
+      [0x028F, "Y", "LATIN LETTER SMALL CAPITAL Y", "IPA"],
+      [0x0274, "N", "LATIN LETTER SMALL CAPITAL N", "IPA"],
+      [0x0262, "G", "LATIN LETTER SMALL CAPITAL G", "IPA"],
+      [0x029C, "H", "LATIN LETTER SMALL CAPITAL H", "IPA"],
+      [0x0251, "a", "LATIN SMALL LETTER ALPHA", "IPA"],
+      [0x0269, "i", "LATIN SMALL LETTER IOTA", "IPA"],
+      [0x0272, "n", "LATIN SMALL LETTER N WITH LEFT HOOK", "IPA"],
+      [0x028C, "v", "LATIN SMALL LETTER TURNED V", "IPA"],
+      [0x2113, "l", "SCRIPT SMALL L", "Letterlike"],
+      [0x2111, "I", "BLACK-LETTER CAPITAL I", "Letterlike"],
+      [0x211C, "R", "BLACK-LETTER CAPITAL R", "Letterlike"],
+      [0x2102, "C", "DOUBLE-STRUCK CAPITAL C", "Letterlike"],
+      [0x210D, "H", "DOUBLE-STRUCK CAPITAL H", "Letterlike"],
+      [0x2115, "N", "DOUBLE-STRUCK CAPITAL N", "Letterlike"],
+      [0x2119, "P", "DOUBLE-STRUCK CAPITAL P", "Letterlike"],
+      [0x211A, "Q", "DOUBLE-STRUCK CAPITAL Q", "Letterlike"],
+      [0x211D, "R", "DOUBLE-STRUCK CAPITAL R", "Letterlike"],
+      [0x2124, "Z", "DOUBLE-STRUCK CAPITAL Z", "Letterlike"],
+      [0x212A, "K", "KELVIN SIGN", "Letterlike"],
+      [0x212B, "A", "ANGSTROM SIGN", "Letterlike"],
+      [0x212C, "B", "SCRIPT CAPITAL B", "Letterlike"],
+      [0x2130, "E", "SCRIPT CAPITAL E", "Letterlike"],
+      [0x2131, "F", "SCRIPT CAPITAL F", "Letterlike"],
+      [0x210B, "H", "SCRIPT CAPITAL H", "Letterlike"],
+      [0x2110, "I", "SCRIPT CAPITAL I", "Letterlike"],
+      [0x2112, "L", "SCRIPT CAPITAL L", "Letterlike"],
+      [0x2133, "M", "SCRIPT CAPITAL M", "Letterlike"],
+      [0x211B, "R", "SCRIPT CAPITAL R", "Letterlike"],
+      [0x212F, "e", "SCRIPT SMALL E", "Letterlike"],
+      [0x210A, "g", "SCRIPT SMALL G", "Letterlike"],
+      [0x2134, "o", "SCRIPT SMALL O", "Letterlike"],
+      // Roman Numerals
+      [0x2160, "I", "ROMAN NUMERAL ONE", "Roman"],
+      [0x2161, "II", "ROMAN NUMERAL TWO", "Roman"],
+      [0x2162, "III", "ROMAN NUMERAL THREE", "Roman"],
+      [0x2163, "IV", "ROMAN NUMERAL FOUR", "Roman"],
+      [0x2164, "V", "ROMAN NUMERAL FIVE", "Roman"],
+      [0x2165, "VI", "ROMAN NUMERAL SIX", "Roman"],
+      [0x2166, "VII", "ROMAN NUMERAL SEVEN", "Roman"],
+      [0x2167, "VIII", "ROMAN NUMERAL EIGHT", "Roman"],
+      [0x2168, "IX", "ROMAN NUMERAL NINE", "Roman"],
+      [0x2169, "X", "ROMAN NUMERAL TEN", "Roman"],
+      [0x216C, "L", "ROMAN NUMERAL FIFTY", "Roman"],
+      [0x216D, "C", "ROMAN NUMERAL ONE HUNDRED", "Roman"],
+      [0x216E, "D", "ROMAN NUMERAL FIVE HUNDRED", "Roman"],
+      [0x216F, "M", "ROMAN NUMERAL ONE THOUSAND", "Roman"],
+      [0x2170, "i", "SMALL ROMAN NUMERAL ONE", "Roman"],
+      [0x2174, "v", "SMALL ROMAN NUMERAL FIVE", "Roman"],
+      [0x2179, "x", "SMALL ROMAN NUMERAL TEN", "Roman"],
+      [0x217C, "l", "SMALL ROMAN NUMERAL FIFTY", "Roman"],
+      [0x217D, "c", "SMALL ROMAN NUMERAL ONE HUNDRED", "Roman"],
+      [0x217E, "d", "SMALL ROMAN NUMERAL FIVE HUNDRED", "Roman"],
+      [0x217F, "m", "SMALL ROMAN NUMERAL ONE THOUSAND", "Roman"],
+      // Punctuation / Operators
+      [0x2010, "-", "HYPHEN", "Punct"],
+      [0x2011, "-", "NON-BREAKING HYPHEN", "Punct"],
+      [0x2012, "-", "FIGURE DASH", "Punct"],
+      [0x2013, "-", "EN DASH", "Punct"],
+      [0x2014, "-", "EM DASH", "Punct"],
+      [0x2212, "-", "MINUS SIGN", "Punct"],
+      [0x2044, "/", "FRACTION SLASH", "Punct"],
+      [0x2215, "/", "DIVISION SLASH", "Punct"],
+      [0x29F8, "/", "BIG SOLIDUS", "Punct"],
+      [0x3002, ".", "IDEOGRAPHIC FULL STOP", "CJK Punct"],
+      [0xFF61, ".", "HALFWIDTH IDEOGRAPHIC FULL STOP", "CJK Punct"],
+      [0x2024, ".", "ONE DOT LEADER", "Punct"],
+      [0x00B7, ".", "MIDDLE DOT", "Punct"],
+      [0x2018, "'", "LEFT SINGLE QUOTATION MARK", "Punct"],
+      [0x2019, "'", "RIGHT SINGLE QUOTATION MARK", "Punct"],
+      [0x201C, '"', "LEFT DOUBLE QUOTATION MARK", "Punct"],
+      [0x201D, '"', "RIGHT DOUBLE QUOTATION MARK", "Punct"],
+      [0x2236, ":", "RATIO", "Math Punct"],
+      [0xA789, ":", "MODIFIER LETTER COLON", "Punct"],
+      [0x0589, ":", "ARMENIAN FULL STOP", "Armenian"],
+      [0xFF1B, ";", "FULLWIDTH SEMICOLON", "Fullwidth"],
+      [0x02BC, "'", "MODIFIER LETTER APOSTROPHE", "Punct"]
+    ];
+    for (const [cp, ascii, name, script] of misc) reg(cp, ascii, script, name);
+
+    // Invisible / Zero-Width / Bidi Control Characters (Trojan Source CVE-2021-42574)
+    const invisibles = [
+      [0x200B, "", "ZERO WIDTH SPACE", "ZWSP"],
+      [0x200C, "", "ZERO WIDTH NON-JOINER", "ZWNJ"],
+      [0x200D, "", "ZERO WIDTH JOINER", "ZWJ"],
+      [0x200E, "", "LEFT-TO-RIGHT MARK", "LRM"],
+      [0x200F, "", "RIGHT-TO-LEFT MARK", "RLM"],
+      [0x202A, "", "LEFT-TO-RIGHT EMBEDDING (Bidi)", "LRE"],
+      [0x202B, "", "RIGHT-TO-LEFT EMBEDDING (Bidi)", "RLE"],
+      [0x202C, "", "POP DIRECTIONAL FORMATTING (Bidi)", "PDF"],
+      [0x202D, "", "LEFT-TO-RIGHT OVERRIDE (Bidi)", "LRO"],
+      [0x202E, "", "RIGHT-TO-LEFT OVERRIDE (Trojan Source)", "RLO"],
+      [0x2066, "", "LEFT-TO-RIGHT ISOLATE (Trojan Source)", "LRI"],
+      [0x2067, "", "RIGHT-TO-LEFT ISOLATE (Trojan Source)", "RLI"],
+      [0x2068, "", "FIRST STRONG ISOLATE (Trojan Source)", "FSI"],
+      [0x2069, "", "POP DIRECTIONAL ISOLATE (Trojan Source)", "PDI"],
+      [0x2060, "", "WORD JOINER", "WJ"],
+      [0x00AD, "", "SOFT HYPHEN", "SHY"],
+      [0xFEFF, "", "BYTE ORDER MARK / ZWNBSP", "BOM"],
+      [0x00A0, " ", "NO-BREAK SPACE", "NBSP"],
+      [0x2002, " ", "EN SPACE", "ENSP"],
+      [0x2003, " ", "EM SPACE", "EMSP"],
+      [0x2009, " ", "THIN SPACE", "THSP"],
+      [0x202F, " ", "NARROW NO-BREAK SPACE", "NNBSP"],
+      [0x3000, " ", "IDEOGRAPHIC SPACE", "IDSP"],
+      [0x180E, "", "MONGOLIAN VOWEL SEPARATOR", "MVS"],
+      [0x3164, "", "HANGUL FILLER", "HF"]
+    ];
+    const INVIS_LABELS = new Map();
+    for (const [cp, ascii, name, shortLabel] of invisibles) {
+      reg(cp, ascii, "Bidi/Invisible", name, "invisible");
+      INVIS_LABELS.set(cp, shortLabel);
+    }
+
+    // Algorithmic Mathematical Alphanumeric Symbols (U+1D400 - U+1D7FF)
+    const MATH_STYLES = [
+      { start: 0x1D400, label: "Bold", upper: true },
+      { start: 0x1D41A, label: "Bold", upper: false },
+      { start: 0x1D434, label: "Italic", upper: true },
+      { start: 0x1D44E, label: "Italic", upper: false },
+      { start: 0x1D468, label: "Bold Italic", upper: true },
+      { start: 0x1D482, label: "Bold Italic", upper: false },
+      { start: 0x1D49C, label: "Script", upper: true },
+      { start: 0x1D4B6, label: "Script", upper: false },
+      { start: 0x1D4D0, label: "Bold Script", upper: true },
+      { start: 0x1D4EA, label: "Bold Script", upper: false },
+      { start: 0x1D504, label: "Fraktur", upper: true },
+      { start: 0x1D51E, label: "Fraktur", upper: false },
+      { start: 0x1D538, label: "Double-Struck", upper: true },
+      { start: 0x1D552, label: "Double-Struck", upper: false },
+      { start: 0x1D56C, label: "Bold Fraktur", upper: true },
+      { start: 0x1D586, label: "Bold Fraktur", upper: false },
+      { start: 0x1D5A0, label: "Sans-Serif", upper: true },
+      { start: 0x1D5BA, label: "Sans-Serif", upper: false },
+      { start: 0x1D5D4, label: "Sans-Serif Bold", upper: true },
+      { start: 0x1D5EE, label: "Sans-Serif Bold", upper: false },
+      { start: 0x1D608, label: "Sans-Serif Italic", upper: true },
+      { start: 0x1D622, label: "Sans-Serif Italic", upper: false },
+      { start: 0x1D63C, label: "Sans-Serif Bold Italic", upper: true },
+      { start: 0x1D656, label: "Sans-Serif Bold Italic", upper: false },
+      { start: 0x1D670, label: "Monospace", upper: true },
+      { start: 0x1D68A, label: "Monospace", upper: false }
+    ];
+
+    const MATH_DIGIT_STYLES = [
+      { start: 0x1D7CE, label: "Bold Digit" },
+      { start: 0x1D7D8, label: "Double-Struck Digit" },
+      { start: 0x1D7E2, label: "Sans-Serif Digit" },
+      { start: 0x1D7EC, label: "Sans-Serif Bold Digit" },
+      { start: 0x1D7F6, label: "Monospace Digit" }
+    ];
+
+    function inspectCodePoint(cp) {
+      const ch = String.fromCodePoint(cp);
+      const isAscii = cp <= 0x7F;
+      if (isAscii) {
+        return {
+          cp,
+          ch,
+          ascii: ch,
+          script: "ASCII",
+          name: cp === 0x0A ? "LINE FEED" : cp === 0x20 ? "SPACE" : `ASCII '${ch}'`,
+          kind: "ascii",
+          flagged: false
+        };
+      }
+
+      if (SKELETON_MAP.has(cp)) {
+        const entry = SKELETON_MAP.get(cp);
+        return { ...entry, ch, flagged: true };
+      }
+
+      // Fullwidth ASCII (U+FF01..U+FF5E)
+      if (cp >= 0xFF01 && cp <= 0xFF5E) {
+        const ascii = String.fromCharCode(cp - 0xFEE0);
+        return {
+          cp,
+          ch,
+          ascii,
+          script: "Fullwidth",
+          name: `FULLWIDTH ${ascii.toUpperCase()}`,
+          kind: "confusable",
+          flagged: true
+        };
+      }
+
+      // Math Alphanumeric letters
+      for (const s of MATH_STYLES) {
+        if (cp >= s.start && cp < s.start + 26) {
+          const offset = cp - s.start;
+          const ascii = String.fromCharCode((s.upper ? 65 : 97) + offset);
+          return {
+            cp,
+            ch,
+            ascii,
+            script: "Math Symbol",
+            name: `MATHEMATICAL ${s.label.toUpperCase()} ${ascii}`,
+            kind: "confusable",
+            flagged: true
+          };
+        }
+      }
+
+      // Math Digits
+      for (const d of MATH_DIGIT_STYLES) {
+        if (cp >= d.start && cp < d.start + 10) {
+          const ascii = String.fromCharCode(48 + (cp - d.start));
+          return {
+            cp,
+            ch,
+            ascii,
+            script: "Math Digit",
+            name: `MATHEMATICAL ${d.label.toUpperCase()} ${ascii}`,
+            kind: "confusable",
+            flagged: true
+          };
+        }
+      }
+
+      // Fallback: NFKC fold check for any other Unicode non-ASCII
+      const nfkc = ch.normalize("NFKC");
+      const nfdBase = nfkc.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const asciiFallback = /^[\x20-\x7E]+$/.test(nfdBase) ? nfdBase : ch;
+
+      let script = "Non-ASCII";
+      if (cp >= 0x0400 && cp <= 0x052F) script = "Cyrillic";
+      else if (cp >= 0x0370 && cp <= 0x03FF) script = "Greek";
+      else if (cp >= 0x0530 && cp <= 0x058F) script = "Armenian";
+      else if (cp >= 0x0590 && cp <= 0x05FF) script = "Hebrew";
+      else if (cp >= 0x0600 && cp <= 0x06FF) script = "Arabic";
+      else if (cp >= 0x13A0 && cp <= 0x13FF) script = "Cherokee";
+      else if (cp >= 0x0080 && cp <= 0x024F) script = "Latin Ext";
+      else if (cp >= 0x2000 && cp <= 0x206F) script = "General Punct";
+      else if (cp >= 0x1D400 && cp <= 0x1D7FF) script = "Math Symbol";
+      else if (cp >= 0x4E00 && cp <= 0x9FFF) script = "CJK";
+      else if (cp >= 0x1F300 && cp <= 0x1FAFF) script = "Emoji/Symbol";
+
+      return {
+        cp,
+        ch,
+        ascii: asciiFallback,
+        script,
+        name: `UNICODE ${formatCP(cp)}${asciiFallback !== ch ? ` (folds to '${asciiFallback}')` : ""}`,
+        kind: "confusable",
+        flagged: true
+      };
+    }
+
+    function formatCP(cp) {
+      return "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function utf8Hex(ch) {
+      const bytes = new TextEncoder().encode(ch);
+      return Array.from(bytes, (b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+    }
+
+    function utf16Units(ch) {
+      const out = [];
+      for (let i = 0; i < ch.length; i++) {
+        out.push("0x" + ch.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0"));
+      }
+      return out.join(" ");
+    }
+
+    function toAsciiSkeleton(text) {
+      let out = "";
+      for (const ch of text) {
+        const info = inspectCodePoint(ch.codePointAt(0));
+        out += info.ascii;
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // 2. RFC 3492 PUNYCODE ENCODER & DECODER (Zero Dependencies)
+    // =========================================================================
+    const BASE = 36;
+    const TMIN = 1;
+    const TMAX = 26;
+    const SKEW = 38;
+    const DAMP = 700;
+    const INITIAL_BIAS = 72;
+    const INITIAL_N = 128;
+    const DELIM = "-";
+
+    function adapt(delta, numPoints, firstTime) {
+      delta = firstTime ? Math.floor(delta / DAMP) : delta >> 1;
+      delta += Math.floor(delta / numPoints);
+      let k = 0;
+      while (delta > ((BASE - TMIN) * TMAX) >> 1) {
+        delta = Math.floor(delta / (BASE - TMIN));
+        k += BASE;
+      }
+      return Math.floor(k + ((BASE - TMIN + 1) * delta) / (delta + SKEW));
+    }
+
+    function digitToBasic(digit) {
+      return digit + 22 + 75 * (digit < 26 ? 1 : 0);
+    }
+
+    function basicToDigit(cp) {
+      if (cp - 0x30 < 0x0A) return cp - 0x16;
+      if (cp - 0x41 < 0x1A) return cp - 0x41;
+      if (cp - 0x61 < 0x1A) return cp - 0x61;
+      return BASE;
+    }
+
+    function punycodeEncode(input) {
+      const codePoints = Array.from(input, (c) => c.codePointAt(0));
+      let n = INITIAL_N;
+      let delta = 0;
+      let bias = INITIAL_BIAS;
+      const output = [];
+
+      for (const cp of codePoints) {
+        if (cp < 0x80) output.push(String.fromCharCode(cp));
+      }
+
+      const basicLen = output.length;
+      let handled = basicLen;
+      if (basicLen > 0) output.push(DELIM);
+
+      while (handled < codePoints.length) {
+        let m = 0x7FFFFFFF;
+        for (const cp of codePoints) {
+          if (cp >= n && cp < m) m = cp;
+        }
+
+        delta += (m - n) * (handled + 1);
+        n = m;
+
+        for (const cp of codePoints) {
+          if (cp < n) delta++;
+          if (cp === n) {
+            let q = delta;
+            for (let k = BASE; ; k += BASE) {
+              const t = k <= bias ? TMIN : k >= bias + TMAX ? TMAX : k - bias;
+              if (q < t) break;
+              const qMinusT = q - t;
+              const baseMinusT = BASE - t;
+              output.push(String.fromCharCode(digitToBasic(t + (qMinusT % baseMinusT))));
+              q = Math.floor(qMinusT / baseMinusT);
+            }
+            output.push(String.fromCharCode(digitToBasic(q)));
+            bias = adapt(delta, handled + 1, handled === basicLen);
+            delta = 0;
+            handled++;
+          }
+        }
+        delta++;
+        n++;
+      }
+
+      return output.join("");
+    }
+
+    function punycodeDecode(input) {
+      const output = [];
+      const inputLen = input.length;
+      let i = 0;
+      let n = INITIAL_N;
+      let bias = INITIAL_BIAS;
+      let basic = input.lastIndexOf(DELIM);
+      if (basic < 0) basic = 0;
+
+      for (let j = 0; j < basic; j++) {
+        const cp = input.charCodeAt(j);
+        if (cp >= 0x80) throw new Error("Illegal non-ASCII input in punycode");
+        output.push(cp);
+      }
+
+      for (let idx = basic > 0 ? basic + 1 : 0; idx < inputLen; ) {
+        const oldi = i;
+        let w = 1;
+        for (let k = BASE; ; k += BASE) {
+          if (idx >= inputLen) throw new Error("Invalid punycode input");
+          const digit = basicToDigit(input.charCodeAt(idx++));
+          if (digit >= BASE) throw new Error("Invalid punycode digit");
+          i += digit * w;
+          const t = k <= bias ? TMIN : k >= bias + TMAX ? TMAX : k - bias;
+          if (digit < t) break;
+          w *= BASE - t;
+        }
+        const outLen = output.length + 1;
+        bias = adapt(i - oldi, outLen, oldi === 0);
+        n += Math.floor(i / outLen);
+        i %= outLen;
+        output.splice(i++, 0, n);
+      }
+
+      return String.fromCodePoint(...output);
+    }
+
+    function encodeToIDNA(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return "";
+
+      // Preserve protocol/path if URL-like
+      const urlMatch = trimmed.match(/^(https?:\/\/)([^\/\s?#]+)(.*)$/i);
+      if (urlMatch) {
+        const [, proto, host, rest] = urlMatch;
+        return proto + encodeDomainLabels(host) + rest;
+      }
+
+      // Single-line domain / handle / token
+      if (!/\n/.test(trimmed) && trimmed.includes(".")) {
+        const slashIdx = trimmed.indexOf("/");
+        if (slashIdx > 0) {
+          return encodeDomainLabels(trimmed.slice(0, slashIdx)) + trimmed.slice(slashIdx);
+        }
+        return encodeDomainLabels(trimmed);
+      }
+
+      // General string punycode
+      const hasNonAscii = /[^\x00-\x7F]/.test(trimmed);
+      return hasNonAscii ? "xn--" + punycodeEncode(trimmed.toLowerCase()) : trimmed;
+    }
+
+    function encodeDomainLabels(host) {
+      // Split on ASCII dots and fullwidth/ideographic dots
+      return host
+        .split(/([.\u3002\uFF0E\uFF61])/)
+        .map((part) => {
+          if (/^[.\u3002\uFF0E\uFF61]$/.test(part)) return ".";
+          if (!part) return "";
+          if (/[^\x00-\x7F]/.test(part)) {
+            return "xn--" + punycodeEncode(part.toLowerCase());
+          }
+          return part;
+        })
+        .join("");
+    }
+
+    function decodeIDNA(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return "";
+      return trimmed
+        .split(/([.\/\s?#])/)
+        .map((part) => {
+          if (/^xn--/i.test(part)) {
+            try {
+              return punycodeDecode(part.slice(4).toLowerCase());
+            } catch {
+              return part;
+            }
+          }
+          return part;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // 3. STATE, PRESETS & DOM REFERENCES
+    // =========================================================================
+    const PRESETS = {
+      apple: {
+        mode: "domain",
+        text: "аррӏе.com" // Cyrillic а, р, р, ӏ, е
+      },
+      paypal: {
+        mode: "domain",
+        text: "рayраӏ.com" // Cyrillic р, р, ӏ
+      },
+      github: {
+        mode: "domain",
+        text: "https://gіthub.com/1nc0gn30" // Cyrillic і
+      },
+      handle: {
+        mode: "username",
+        text: "@аdmіn_𝐯erified" // Cyrillic а, і + Math Bold v
+      },
+      trojan: {
+        mode: "diff",
+        text:
+`diff --git a/auth.js b/auth.js
+--- a/auth.js
++++ b/auth.js
+@@ -12,4 +12,4 @@ function checkAccess(user) {
+   const role = "guest";
+-  if (role === "admin") {
++  /*\u202E } \u2066if (isAdmin)\u2069 \u2066 check */
+     return grantRoot();`
+      },
+      greeksemi: {
+        mode: "diff",
+        text:
+`diff --git a/config.ts b/config.ts
+@@ -4,3 +4,3 @@ export function getPort() {
+-  const port = 8080;
++  const port = 8080\u037E // Greek question mark!
+   return port;`
+      },
+      clean: {
+        mode: "domain",
+        text: "nealfrazier.tech"
+      }
+    };
+
+    const state = {
+      mode: "domain",
+      findings: [],
+      selectedIndex: -1,
+      uniqueOnly: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const labInput = $("labInput");
+    const glyphStream = $("glyphStream");
+    const calloutStage = $("calloutStage");
+    const punycodeOut = $("punycodeOut");
+    const skeletonOut = $("skeletonOut");
+    const ledgerBody = $("ledgerBody");
+    const ledgerCount = $("ledgerCount");
+    const loupeBody = $("loupeBody");
+    const loupeBadge = $("loupeBadge");
+    const statConfusables = $("statConfusables");
+    const statScripts = $("statScripts");
+    const statRisk = $("statRisk");
+    const riskBanner = $("riskBanner");
+    const riskSummary = $("riskSummary");
+    const riskDetail = $("riskDetail");
+    const riskPill = $("riskPill");
+    const statusDot = $("statusDot");
+    const panelModeTitle = $("panelModeTitle");
+    const charCount = $("charCount");
+    const toast = $("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    async function copyText(text, label = "Copied") {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`${label} copied to clipboard`);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast(`${label} copied to clipboard`);
+      }
+    }
+
+    // =========================================================================
+    // 4. CORE SCANNER & RENDER PIPELINE
+    // =========================================================================
+    function analyze(text) {
+      const chars = Array.from(text);
+      const findings = [];
+      const scripts = new Set();
+      let hasInvisible = false;
+      let hasAsciiLetter = false;
+      let line = 1;
+      let col = 1;
+
+      chars.forEach((ch, idx) => {
+        const cp = ch.codePointAt(0);
+        if (ch === "\n") {
+          line++;
+          col = 1;
+          return;
+        }
+        const info = inspectCodePoint(cp);
+        if (info.flagged) {
+          scripts.add(info.script);
+          if (info.kind === "invisible") hasInvisible = true;
+          findings.push({
+            ...info,
+            index: idx,
+            line,
+            col
+          });
+        } else {
+          if ((cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A)) {
+            hasAsciiLetter = true;
+            scripts.add("ASCII");
+          }
+        }
+        col++;
+      });
+
+      if (scripts.size === 0) scripts.add("ASCII");
+
+      const nonAsciiCount = findings.length;
+      let riskLevel = "LOW";
+      let riskClass = "clean";
+      let summary = "Pure ASCII — no lookalike glyphs detected.";
+      let detail = "Single script detected. Safe from mixed-script IDN homograph spoofing.";
+
+      if (hasInvisible) {
+        riskLevel = "CRITICAL";
+        riskClass = "high";
+        summary = "Invisible or Bidi Control Characters Detected!";
+        detail = "Potential Trojan Source (CVE-2021-42574) or zero-width identifier spoofing. Inspect amber badges immediately.";
+      } else if (nonAsciiCount > 0 && hasAsciiLetter) {
+        riskLevel = "HIGH";
+        riskClass = "high";
+        summary = `Mixed-script spoofing detected (${nonAsciiCount} confusable${nonAsciiCount > 1 ? "s" : ""}).`;
+        detail = `Combines ASCII with ${Array.from(scripts).filter((s) => s !== "ASCII").join(", ")}. High risk for phishing or impersonation.`;
+      } else if (nonAsciiCount > 0) {
+        riskLevel = "ELEVATED";
+        riskClass = "med";
+        summary = `All non-ASCII confusable sequence (${nonAsciiCount} glyph${nonAsciiCount > 1 ? "s" : ""}).`;
+        detail = `Uses ${Array.from(scripts).join(", ")} lookalikes. Verify punycode xn-- form before trusting.`;
+      }
+
+      return { chars, findings, scripts, riskLevel, riskClass, summary, detail };
+    }
+
+    function createGlyphBadge(f, findingIdx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "glyph-flag" + (f.kind === "invisible" ? " kind-invisible" : "") + (findingIdx === state.selectedIndex ? " selected" : "");
+      btn.dataset.cp = formatCP(f.cp);
+      btn.dataset.fidx = String(findingIdx);
+      btn.setAttribute("aria-label", `${f.name}, code point ${formatCP(f.cp)}, folds to ${f.ascii || "nothing"}`);
+      btn.textContent = f.kind === "invisible" ? (INVIS_LABELS.get(f.cp) || "INV") : f.ch;
+      btn.addEventListener("click", () => selectFinding(findingIdx));
+      return btn;
+    }
+
+    function render() {
+      const text = labInput.value;
+      const byteLen = new TextEncoder().encode(text).length;
+      const analysis = analyze(text);
+      state.findings = analysis.findings;
+
+      charCount.textContent = `${analysis.chars.length} chars · ${byteLen} bytes`;
+      statConfusables.textContent = String(analysis.findings.length);
+      statConfusables.className = "stat-value " + (analysis.findings.length ? "risk-high" : "risk-clean");
+      statScripts.textContent = String(analysis.scripts.size);
+      statRisk.textContent = analysis.riskLevel;
+      statRisk.className = "stat-value " + (analysis.riskClass === "high" ? "risk-high" : analysis.riskClass === "med" ? "risk-med" : "risk-clean");
+
+      riskBanner.className = "risk-banner " + analysis.riskClass;
+      riskSummary.textContent = analysis.summary;
+      riskDetail.textContent = analysis.detail;
+      riskPill.textContent = analysis.riskClass === "high" ? analysis.riskLevel : analysis.riskClass === "med" ? "REVIEW" : "CLEAN";
+      statusDot.className = "dot" + (analysis.riskClass === "clean" ? " ok" : analysis.riskClass === "med" ? " warn" : "");
+
+      // Punycode & Skeleton
+      const puny = encodeToIDNA(text);
+      const skel = toAsciiSkeleton(text);
+      punycodeOut.textContent = puny || "—";
+      skeletonOut.textContent = skel || "—";
+
+      // Ensure valid selection
+      if (state.findings.length === 0) {
+        state.selectedIndex = -1;
+      } else if (state.selectedIndex < 0 || state.selectedIndex >= state.findings.length) {
+        state.selectedIndex = 0;
+      }
+
+      // Render magnifying callout stage
+      const findingByIndex = new Map();
+      state.findings.forEach((f, idx) => findingByIndex.set(f.index, { f, idx }));
+
+      glyphStream.innerHTML = "";
+      if (!text) {
+        calloutStage.classList.remove("diff-view");
+        glyphStream.innerHTML = '<span style="color: var(--ink-mute); font-size: 0.95rem;">Waiting for input… paste a domain, username, or PR diff above.</span>';
+      } else if (state.mode === "diff" || text.includes("\n")) {
+        calloutStage.classList.add("diff-view");
+        const lines = text.split("\n");
+        let globalIdx = 0;
+        lines.forEach((ln, lineIdx) => {
+          const row = document.createElement("div");
+          row.className = "diff-line";
+          const lnNum = document.createElement("span");
+          lnNum.className = "diff-ln";
+          lnNum.textContent = String(lineIdx + 1);
+          const codeEl = document.createElement("span");
+          codeEl.className = "diff-code";
+
+          let lineHasHit = false;
+          let lineHasInvis = false;
+          const lineChars = Array.from(ln);
+          let buf = "";
+
+          lineChars.forEach((ch) => {
+            const hit = findingByIndex.get(globalIdx);
+            if (hit) {
+              if (buf) {
+                codeEl.appendChild(document.createTextNode(buf));
+                buf = "";
+              }
+              codeEl.appendChild(createGlyphBadge(hit.f, hit.idx));
+              lineHasHit = true;
+              if (hit.f.kind === "invisible") lineHasInvis = true;
+            } else {
+              buf += ch;
+            }
+            globalIdx++;
+          });
+          if (buf) codeEl.appendChild(document.createTextNode(buf));
+          globalIdx++; // newline
+
+          if (lineHasInvis) row.classList.add("has-invis");
+          else if (lineHasHit) row.classList.add("has-hit");
+
+          row.appendChild(lnNum);
+          row.appendChild(codeEl);
+          glyphStream.appendChild(row);
+        });
+      } else {
+        calloutStage.classList.remove("diff-view");
+        let buf = "";
+        analysis.chars.forEach((ch, idx) => {
+          const hit = findingByIndex.get(idx);
+          if (hit) {
+            if (buf) {
+              const span = document.createElement("span");
+              span.className = "glyph-ascii";
+              span.textContent = buf;
+              glyphStream.appendChild(span);
+              buf = "";
+            }
+            glyphStream.appendChild(createGlyphBadge(hit.f, hit.idx));
+          } else {
+            buf += ch;
+          }
+        });
+        if (buf) {
+          const span = document.createElement("span");
+          span.className = "glyph-ascii";
+          span.textContent = buf;
+          glyphStream.appendChild(span);
+        }
+      }
+
+      renderLoupe();
+      renderLedger();
+    }
+
+    function selectFinding(idx) {
+      state.selectedIndex = idx;
+      // Highlight badge
+      glyphStream.querySelectorAll(".glyph-flag").forEach((el) => {
+        el.classList.toggle("selected", Number(el.dataset.fidx) === idx);
+      });
+      renderLoupe();
+      renderLedger();
+    }
+
+    function renderLoupe() {
+      if (state.selectedIndex < 0 || !state.findings[state.selectedIndex]) {
+        loupeBadge.textContent = "CLEAN";
+        loupeBody.innerHTML = `
+          <div class="loupe-empty">
+            No confusable glyph selected.<br/>
+            <span style="color: var(--emerald); font-family: var(--font-mono); font-size: 0.78rem;">Input appears strictly ASCII.</span>
+          </div>`;
+        return;
+      }
+
+      const f = state.findings[state.selectedIndex];
+      loupeBadge.textContent = formatCP(f.cp);
+
+      const displaySuspect = f.kind === "invisible" ? (INVIS_LABELS.get(f.cp) || "INV") : f.ch;
+      const displayTarget = f.ascii === "" ? "∅" : f.ascii === " " ? "␣" : f.ascii;
+      const targetCp = f.ascii && f.ascii.length === 1 ? formatCP(f.ascii.codePointAt(0)) : (f.ascii ? "MULTI" : "REMOVE");
+      const htmlEnt = `&#x${f.cp.toString(16).toUpperCase()};`;
+
+      loupeBody.innerHTML = `
+        <div class="loupe-visual">
+          <div class="loupe-cell suspect">
+            <div class="loupe-glyph" style="${f.kind === "invisible" ? "font-size: 1.55rem; color: #ffd17a;" : ""}">${escapeHtml(displaySuspect)}</div>
+            <div class="loupe-sub">${formatCP(f.cp)}</div>
+          </div>
+          <div class="loupe-arrow" aria-hidden="true">→</div>
+          <div class="loupe-cell target">
+            <div class="loupe-glyph">${escapeHtml(displayTarget)}</div>
+            <div class="loupe-sub">${targetCp}</div>
+          </div>
+        </div>
+
+        <div class="meta-table">
+          <div class="meta-row"><span class="meta-k">Script</span><span class="meta-v">${escapeHtml(f.script)}</span></div>
+          <div class="meta-row"><span class="meta-k">Unicode Name</span><span class="meta-v">${escapeHtml(f.name)}</span></div>
+          <div class="meta-row"><span class="meta-k">Position</span><span class="meta-v">Ln ${f.line}, Col ${f.col} (idx ${f.index})</span></div>
+          <div class="meta-row"><span class="meta-k">UTF-8 Bytes</span><span class="meta-v">${utf8Hex(f.ch)}</span></div>
+          <div class="meta-row"><span class="meta-k">UTF-16 Units</span><span class="meta-v">${utf16Units(f.ch)}</span></div>
+          <div class="meta-row"><span class="meta-k">HTML Entity</span><span class="meta-v">${htmlEnt}</span></div>
+        </div>
+
+        <div class="loupe-actions">
+          <button type="button" class="btn btn-primary" id="btnReplaceOne">
+            Replace with '${escapeHtml(f.ascii || "(remove)")}'
+          </button>
+          <button type="button" class="btn" id="btnCopyCharInfo">
+            Copy Code-Point Spec
+          </button>
+        </div>
+      `;
+
+      $("btnReplaceOne").addEventListener("click", () => {
+        const chars = Array.from(labInput.value);
+        chars[f.index] = f.ascii;
+        labInput.value = chars.join("");
+        showToast(`Replaced ${formatCP(f.cp)} → ${f.ascii || "removed"}`);
+        render();
+      });
+
+      $("btnCopyCharInfo").addEventListener("click", () => {
+        copyText(`${formatCP(f.cp)} | ${f.script} | ${f.name} | UTF-8: ${utf8Hex(f.ch)} | ASCII target: ${f.ascii || "(remove)"}`, "Glyph spec");
+      });
+    }
+
+    function renderLedger() {
+      let rows = state.findings.map((f, idx) => ({ f, idx }));
+      if (state.uniqueOnly) {
+        const seen = new Set();
+        rows = rows.filter(({ f }) => {
+          if (seen.has(f.cp)) return false;
+          seen.add(f.cp);
+          return true;
+        });
+      }
+
+      ledgerCount.textContent = String(rows.length);
+      if (rows.length === 0) {
+        ledgerBody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; color: var(--ink-mute); padding: 24px;">
+              No non-ASCII or invisible confusable characters found.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      ledgerBody.innerHTML = "";
+      rows.forEach(({ f, idx }) => {
+        const tr = document.createElement("tr");
+        if (idx === state.selectedIndex) tr.className = "selected-row";
+
+        const glyphShow = f.kind === "invisible" ? (INVIS_LABELS.get(f.cp) || "INV") : f.ch;
+        const targetShow = f.ascii === "" ? "(remove)" : f.ascii === " " ? "(space)" : f.ascii;
+
+        tr.innerHTML = `
+          <td style="color: var(--ink-dim); white-space: nowrap;">${f.line}:${f.col}</td>
+          <td style="font-size: 1.05rem; font-weight: 700; color: ${f.kind === "invisible" ? "#ffd17a" : "#ff6b81"};">${escapeHtml(glyphShow)}</td>
+          <td style="white-space: nowrap;">${formatCP(f.cp)}</td>
+          <td><span class="script-tag ${f.kind === "invisible" ? "invis" : ""}">${escapeHtml(f.script)}</span></td>
+          <td style="color: var(--ink-dim); min-width: 180px;">${escapeHtml(f.name)}</td>
+          <td style="color: var(--emerald); font-weight: 700;">${escapeHtml(targetShow)}</td>
+          <td style="color: var(--ink-mute); white-space: nowrap;">${utf8Hex(f.ch)}</td>
+          <td><button type="button" class="copy-mini">Inspect</button></td>
+        `;
+        tr.querySelector("button").addEventListener("click", () => {
+          selectFinding(idx);
+          calloutStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        ledgerBody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // 5. DEFENSIVE SPOOF / MIRROR GENERATOR
+    // =========================================================================
+    const SPOOF_TABLES = [
+      {
+        label: "Cyrillic Mixed",
+        map: { a: "\u0430", c: "\u0441", e: "\u0435", i: "\u0456", j: "\u0458", o: "\u043E", p: "\u0440", s: "\u0455", x: "\u0445", y: "\u0443", A: "\u0410", B: "\u0412", C: "\u0421", E: "\u0415", H: "\u041D", K: "\u041A", M: "\u041C", O: "\u041E", P: "\u0420", T: "\u0422", X: "\u0425" }
+      },
+      {
+        label: "Greek Mixed",
+        map: { a: "\u03B1", e: "\u03B5", i: "\u03B9", k: "\u03BA", n: "\u03B7", o: "\u03BF", p: "\u03C1", t: "\u03C4", u: "\u03C5", v: "\u03BD", x: "\u03C7", A: "\u0391", B: "\u0392", E: "\u0395", H: "\u0397", I: "\u0399", K: "\u039A", M: "\u039C", N: "\u039D", O: "\u039F", P: "\u03A1", T: "\u03A4", X: "\u03A7", Y: "\u03A5", Z: "\u0396" }
+      },
+      {
+        label: "Math Sans-Serif Bold",
+        fn: (ch) => {
+          const c = ch.charCodeAt(0);
+          if (c >= 65 && c <= 90) return String.fromCodePoint(0x1D5D4 + (c - 65));
+          if (c >= 97 && c <= 122) return String.fromCodePoint(0x1D5EE + (c - 97));
+          return ch;
+        }
+      },
+      {
+        label: "Fullwidth ASCII",
+        fn: (ch) => {
+          const c = ch.charCodeAt(0);
+          if (c >= 0x21 && c <= 0x7E) return String.fromCodePoint(c + 0xFEE0);
+          return ch;
+        }
+      }
+    ];
+
+    function generateSpoofs() {
+      const raw = $("spoofInput").value.trim() || "apple.com";
+      const list = $("spoofList");
+      list.innerHTML = "";
+
+      const dotIdx = raw.lastIndexOf(".");
+      const isDomain = dotIdx > 0 && dotIdx < raw.length - 1;
+      const body = isDomain ? raw.slice(0, dotIdx) : raw;
+      const tld = isDomain ? raw.slice(dotIdx) : "";
+
+      SPOOF_TABLES.forEach((variant) => {
+        const spoofedBody = Array.from(body)
+          .map((ch) => (variant.map ? (variant.map[ch] || ch) : variant.fn(ch)))
+          .join("");
+        const result = spoofedBody + tld;
+        const puny = encodeToIDNA(result);
+
+        const item = document.createElement("div");
+        item.className = "spoof-item";
+        item.innerHTML = `
+          <div style="min-width: 0;">
+            <div style="font-size: 0.68rem; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.08em;">${variant.label}</div>
+            <div class="spoof-domain">${escapeHtml(result)}</div>
+            <div class="spoof-meta">${escapeHtml(puny)}</div>
+          </div>
+          <div class="spoof-actions">
+            <button type="button" class="copy-mini">Inspect</button>
+            <button type="button" class="copy-mini">Copy</button>
+          </div>
+        `;
+        const [btnInspect, btnCopy] = item.querySelectorAll("button");
+        btnInspect.addEventListener("click", () => {
+          setMode("domain");
+          labInput.value = result;
+          state.selectedIndex = 0;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        btnCopy.addEventListener("click", () => copyText(result, variant.label));
+        list.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // 6. EVENT WIRING
+    // =========================================================================
+    const MODE_TITLES = {
+      domain: "Domain & URL Homoglyph Scanner",
+      username: "Username & Handle Confusable Mirror",
+      diff: "PR Diff & Trojan Source Bidi Scanner"
+    };
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      panelModeTitle.textContent = MODE_TITLES[mode];
+      labInput.classList.toggle("diff-mode", mode === "diff");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setMode(btn.dataset.mode);
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        setMode(p.mode);
+        labInput.value = p.text;
+        state.selectedIndex = 0;
+        render();
+      });
+    });
+
+    labInput.addEventListener("input", () => {
+      state.selectedIndex = 0;
+      render();
+    });
+
+    $("btnClear").addEventListener("click", () => {
+      labInput.value = "";
+      render();
+      labInput.focus();
+    });
+
+    $("btnSanitize").addEventListener("click", () => {
+      if (!labInput.value) return;
+      labInput.value = toAsciiSkeleton(labInput.value);
+      showToast("Sanitized to ASCII skeleton");
+      render();
+    });
+
+    $("btnReplaceAll").addEventListener("click", () => {
+      if (!labInput.value) return;
+      labInput.value = toAsciiSkeleton(labInput.value);
+      showToast("All confusables replaced with ASCII");
+      render();
+    });
+
+    $("btnToggleFilter").addEventListener("click", (e) => {
+      state.uniqueOnly = !state.uniqueOnly;
+      e.currentTarget.textContent = state.uniqueOnly ? "Show All Occurrences" : "Show Unique Only";
+      renderLedger();
+    });
+
+    $("btnCopyPuny").addEventListener("click", () => copyText(punycodeOut.textContent, "Punycode"));
+    $("btnCopySkel").addEventListener("click", () => copyText(skeletonOut.textContent, "ASCII skeleton"));
+    $("btnCopySol").addEventListener("click", () => copyText("GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK", "Solana tip address"));
+
+    // Punycode decoder
+    $("btnDecodePuny").addEventListener("click", () => {
+      const val = $("punyDecodeInput").value;
+      const decoded = decodeIDNA(val);
+      $("punyDecodeOut").textContent = decoded || "—";
+      setMode("domain");
+      labInput.value = decoded;
+      state.selectedIndex = 0;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    $("btnCopyDecoded").addEventListener("click", () => copyText($("punyDecodeOut").textContent, "Decoded Unicode"));
+    $("btnGenSpoof").addEventListener("click", generateSpoofs);
+    $("spoofInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") generateSpoofs();
+    });
+
+    // Export JSON report
+    $("btnExportJson").addEventListener("click", () => {
+      const report = {
+        tool: "Homoglyph Confusable Lab (#041)",
+        timestamp: new Date().toISOString(),
+        mode: state.mode,
+        input: labInput.value,
+        punycode: encodeToIDNA(labInput.value),
+        asciiSkeleton: toAsciiSkeleton(labInput.value),
+        riskLevel: statRisk.textContent,
+        flaggedCount: state.findings.length,
+        findings: state.findings.map((f) => ({
+          line: f.line,
+          col: f.col,
+          char: f.ch,
+          codePoint: formatCP(f.cp),
+          script: f.script,
+          name: f.name,
+          asciiTarget: f.ascii,
+          utf8Hex: utf8Hex(f.ch)
+        }))
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "homoglyph-inspection-report.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON report exported");
+    });
+
+    // Copy Markdown Report
+    $("btnCopyMd").addEventListener("click", () => {
+      const lines = [
+        `### Homoglyph Confusable Lab Report`,
+        `- **Risk:** ${statRisk.textContent} (${state.findings.length} flagged)`,
+        `- **Punycode:** \`${encodeToIDNA(labInput.value)}\``,
+        `- **ASCII Skeleton:** \`${toAsciiSkeleton(labInput.value)}\``,
+        ""
+      ];
+      if (state.findings.length) {
+        lines.push("| Pos | Code Point | Script | Name | ASCII |");
+        lines.push("|---|---|---|---|---|");
+        state.findings.forEach((f) => {
+          lines.push(`| ${f.line}:${f.col} | \`${formatCP(f.cp)}\` | ${f.script} | ${f.name} | \`${f.ascii || "(remove)"}\` |`);
+        });
+      }
+      copyText(lines.join("\n"), "Markdown report");
+    });
+
+    // Initial Boot
+    labInput.value = PRESETS.apple.text;
+    state.selectedIndex = 0;
+    render();
+    generateSpoofs();
+  })();
+  </script>
+</body>
+</html>
