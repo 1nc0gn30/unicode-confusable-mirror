@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Homoglyph Confusable Lab — Unicode Skeleton &amp; Punycode Inspector</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0b0a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23c9a96e' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23e4c78d'/%3E%3C/svg%3E" />
   <meta name="description" content="Spot sneaky Cyrillic, Greek, mathematical, and invisible zero-width lookalike glyphs inside domains, usernames, and PR diffs. Highlights non-ASCII code points with red magnifying callouts and outputs RFC 3492 punycode immediately." />
   <meta name="keywords" content="homoglyph detector, unicode confusables, punycode encoder, IDN homograph attack, trojan source, bidi override scanner, cyrillic lookalike, greek question mark, unicode skeleton" />
   <meta name="author" content="Neal Frazier Tech (@1nc0gn30)" />
@@ -14,18 +15,20 @@
   <meta property="og:description" content="Spot sneaky Cyrillic, Greek, and mathematical lookalike glyphs inside domains, usernames, or PR diffs. Highlights non-ASCII code points with red magnifying callouts and outputs punycode immediately." />
   <meta property="og:url" content="https://1nc0gn30.github.io/unicode-confusable-mirror/" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://1nc0gn30.github.io/unicode-confusable-mirror/og-preview.png" />
+  <meta property="og:image" content="https://1nc0gn30.github.io/unicode-confusable-mirror/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@1nc0gn30" />
   <meta name="twitter:creator" content="@1nc0gn30" />
   <meta name="twitter:title" content="Homoglyph Confusable Lab" />
   <meta name="twitter:description" content="Forensic client-side detector for Cyrillic, Greek, mathematical, and bidi Unicode confusables with live RFC 3492 punycode." />
-  <meta name="twitter:image" content="https://1nc0gn30.github.io/unicode-confusable-mirror/og-preview.png" />
+  <meta name="twitter:image" content="https://1nc0gn30.github.io/unicode-confusable-mirror/og-image.png" />
 
   <!-- Distinctive Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Schema.org JSON-LD @graph -->
   <script type="application/ld+json">

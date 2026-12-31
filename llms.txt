@@ -1,0 +1,13 @@
+# Homoglyph Confusable Lab (#041 — 100 Websites in 30 Days)
+
+> Spot sneaky Cyrillic, Greek, and mathematical lookalike glyphs inside domains, usernames, or PR diffs
+
+- **Live URL**: https://1nc0gn30.github.io/unicode-confusable-mirror/
+- **Source Repository**: https://github.com/1nc0gn30/unicode-confusable-mirror
+- **Category**: Hyper-Focused Tool
+- **Architecture**: TypeScript + Unicode Skeleton Table
+- **How It Works**: Highlights non-ASCII code points with red magnifying callouts and outputs punycode immediately.
+- **Access**: 100% free, client-side, zero paywalls, zero logins.
+- **Full 3D Museum Showcase**: https://1nc0gn30.github.io/autopilot-100-museum/
+- **100-Site Live Roadmap**: https://www.nealfrazier.tech/autopilot-100/
+- **Creator**: Neal Frazier Tech (@1nc0gn30) · NullAI Platform (https://nullai.tech)
